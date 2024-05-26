@@ -263,6 +263,7 @@ PRODUCT_PACKAGES += \
     LineageSettingsOverlayDevice \
     LineageSystemUIOverlayDevice \
     SettingsLibOverlayDevice \
+    SettingsOverlayDevice \
     SettingsProviderOverlayDevice \
     SystemUIOverlayDevice \
     WifiResourcesOverlayDevice
