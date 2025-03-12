@@ -36,6 +36,11 @@
 # Persist subsystem
 /mnt/vendor/persist/subsys(/.*)?                                                                    u:object_r:vendor_persist_subsys_file:s0
 
+# Process and system statistics files
+/sys/class/kgsl/kgsl-3d0/gpu_busy_percentage                                                        u:object_r:vendor_sysfs_kgsl:s0
+/sys/class/kgsl/kgsl-3d0/temp                                                                       u:object_r:vendor_sysfs_kgsl:s0
+/proc/stat                                                                                          u:object_r:proc_stat:s0
+
 # Sensors - data
 /data/vendor/sensor_log(/.*)?                                                                       u:object_r:vendor_sensor_log_data_file:s0
 
