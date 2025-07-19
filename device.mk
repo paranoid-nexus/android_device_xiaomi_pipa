@@ -279,6 +279,9 @@ PRODUCT_USE_DYNAMIC_PARTITIONS := true
 PRODUCT_PACKAGES += \
     XiaomiPeripheralManager
 
+# Power
+$(call soong_config_set,qtipower,tap_to_wake_node,/sys/touchpanel/double_tap)
+
 # Public libraries
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/public.libraries.txt:$(TARGET_COPY_OUT_VENDOR)/etc/public.libraries.txt
