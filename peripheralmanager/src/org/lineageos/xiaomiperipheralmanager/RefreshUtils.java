@@ -1,14 +1,12 @@
 package org.lineageos.xiaomiperipheralmanager;
 
 import android.content.Context;
-import android.database.ContentObserver;
 import android.content.SharedPreferences;
-import android.os.Handler;
-import android.os.Looper;
-import android.os.SystemProperties;
 import android.provider.Settings;
+import android.util.Log;
 
 public final class RefreshUtils {
+    private static final String TAG = "RefreshUtils";
     private static final String KEY_PEAK_REFRESH_RATE = "peak_refresh_rate";
     private static final String KEY_MIN_REFRESH_RATE = "min_refresh_rate";
     private static final String KEY_PEN_MODE = "pen_mode";
@@ -16,43 +14,25 @@ public final class RefreshUtils {
 
     private Context mContext;
     private SharedPreferences mSharedPrefs;
-    private final ContentObserver mPeakObserver;
 
     protected RefreshUtils(Context context) {
         mContext = context;
         mSharedPrefs = context.getSharedPreferences(PREF_FILE_NAME, Context.MODE_PRIVATE);
-
-        mPeakObserver = new ContentObserver(new Handler(Looper.getMainLooper())) {
-            @Override
-            public void onChange(boolean selfChange) {
-                // Pen mode is considered active when this property is 18
-                boolean penActive =
-                        "18".equals(SystemProperties.get("persist.vendor.parts.pen", "2"));
-                if (penActive) {
-                    // This will clamp to 120 Hz if current max > 120
-                    setPenRefreshRate();
-                }
-            }
-        };
-
-        mContext.getContentResolver().registerContentObserver(
-                Settings.System.getUriFor(KEY_PEAK_REFRESH_RATE),
-                false,
-                mPeakObserver
-        );
     }
 
     protected void setPenRefreshRate() {
-        float maxRate = Settings.System.getFloat(mContext.getContentResolver(), KEY_PEAK_REFRESH_RATE, 144f);
-        float minRate = Settings.System.getFloat(mContext.getContentResolver(), KEY_MIN_REFRESH_RATE, 60f);
-
-        if (maxRate <= 120f) {
-            return;
-        }
-
         boolean penMode = mSharedPrefs.getBoolean(KEY_PEN_MODE, false);
 
         if (!penMode) {
+            // Save current user settings before changing them
+            float maxRate = Settings.System.getFloat(mContext.getContentResolver(), 
+                    KEY_PEAK_REFRESH_RATE, 144f);
+            float minRate = Settings.System.getFloat(mContext.getContentResolver(), 
+                    KEY_MIN_REFRESH_RATE, 30f);
+
+            Log.d(TAG, "Saving user settings - min: " + minRate + "Hz, max: " + maxRate + "Hz");
+
+            // Save original values in SharedPreferences
             mSharedPrefs.edit()
                     .putFloat(KEY_MIN_REFRESH_RATE, minRate)
                     .putFloat(KEY_PEAK_REFRESH_RATE, maxRate)
@@ -60,36 +40,24 @@ public final class RefreshUtils {
                     .apply();
         }
 
-        // Always clamp when we're called and maxRate > 120
-        maxRate = 120f;
-        minRate = Math.min(minRate, 120f);
-
-        Settings.System.putFloat(mContext.getContentResolver(), KEY_MIN_REFRESH_RATE, minRate);
-        Settings.System.putFloat(mContext.getContentResolver(), KEY_PEAK_REFRESH_RATE, maxRate);
+        // Set pen mode refresh rates: min 60Hz, max 120Hz
+        // Pen only works on 60Hz and 120Hz
+        Settings.System.putFloat(mContext.getContentResolver(), KEY_MIN_REFRESH_RATE, 60f);
+        Settings.System.putFloat(mContext.getContentResolver(), KEY_PEAK_REFRESH_RATE, 120f);
+        
+        Log.d(TAG, "Pen mode enabled - set min: 60Hz, max: 120Hz");
     }
 
     protected void setDefaultRefreshRate() {
-        float currentMinRate = Settings.System.getFloat(mContext.getContentResolver(), KEY_MIN_REFRESH_RATE, 60f);
-        float currentMaxRate = Settings.System.getFloat(mContext.getContentResolver(), KEY_PEAK_REFRESH_RATE, 60f);
+        // Restore user's saved settings
+        float defaultMinRate = mSharedPrefs.getFloat(KEY_MIN_REFRESH_RATE, 30f);
+        float defaultMaxRate = mSharedPrefs.getFloat(KEY_PEAK_REFRESH_RATE, 144f);
 
-        // This means that smooth display is off and so we stay in 60hz refresh rate
-        if (currentMaxRate <= 60f) {
-            mSharedPrefs.edit()
-                    .putBoolean(KEY_PEN_MODE, false)
-                    // keep our snapshot in sync with what the user chose
-                    .putFloat(KEY_MIN_REFRESH_RATE, currentMinRate)
-                    .putFloat(KEY_PEAK_REFRESH_RATE, currentMaxRate)
-                    .apply();
-            return;
-        }
-
-        // If we are here it means that smooth display was on andrestore what we saved when entering pen mode
-        float defaultMinRate = mSharedPrefs.getFloat(KEY_MIN_REFRESH_RATE, currentMinRate);
-        float defaultMaxRate = mSharedPrefs.getFloat(KEY_PEAK_REFRESH_RATE, currentMaxRate);
+        Log.d(TAG, "Restoring user settings - min: " + defaultMinRate + "Hz, max: " + defaultMaxRate + "Hz");
 
         mSharedPrefs.edit().putBoolean(KEY_PEN_MODE, false).apply();
 
-        // Set the values in the Settings.System directly
+        // Restore the original values
         Settings.System.putFloat(mContext.getContentResolver(), KEY_MIN_REFRESH_RATE, defaultMinRate);
         Settings.System.putFloat(mContext.getContentResolver(), KEY_PEAK_REFRESH_RATE, defaultMaxRate);
     }
