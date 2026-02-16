@@ -1,3 +1,7 @@
+# DeviceSettings
+persist.devicesettings.    u:object_r:devicesettings_prop:s0
+ro.devicesettings.         u:object_r:devicesettings_prop:s0
+
 # Dolby audio
 ro.vendor.dolby.dax.version                                                                         u:object_r:exported_system_prop:s0
 ro.vendor.audio.dolby.dax.version                                                                   u:object_r:exported_system_prop:s0
