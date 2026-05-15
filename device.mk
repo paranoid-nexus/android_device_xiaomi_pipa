@@ -137,6 +137,7 @@ PRODUCT_COPY_FILES += \
 $(call soong_config_set,android_hardware_audio,skip_speaker_layout_channel_mask_field,true)
 
 # Boot animation
+TARGET_BOOT_ANIMATION_RES := 1080
 TARGET_SCREEN_HEIGHT := 2880
 TARGET_SCREEN_WIDTH := 1800
 
@@ -280,13 +281,6 @@ PRODUCT_COPY_FILES += \
 # Public libraries
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/public.libraries.txt:$(TARGET_COPY_OUT_VENDOR)/etc/public.libraries.txt
-
-# QTI fwk-detect
-PRODUCT_PACKAGES += \
-    libqti_vndfwk_detect.vendor
-
-# Recovery
-$(call soong_config_set_bool,recovery,target_recovery_uses_qti_drm,true)
 
 # Sensors
 PRODUCT_PACKAGES += \
