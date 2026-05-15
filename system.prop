@@ -26,5 +26,14 @@ ro.netflix.bsp_rev=Q8250-19134-1
 ro.vendor.qti.core_ctl_max_cpu=4
 ro.vendor.qti.core_ctl_min_cpu=2
 
+# Project Flare
+ro.flare.maintainer=Aryan
+ro.flare.device.codename=pipa
+ro.flare.device.cpu=1x3.00 + 3x2.50 + 4x1.80 GHz
+ro.flare.device.soc=Snapdragon 870 (7nm)
+ro.flare.device.battery=8840 mAh
+ro.flare.device.display=2880x1800, 11 inches, 144Hz
+ro.flare.device.camera=13MP + 8MP
+
 # Zygote
 persist.device_config.runtime_native.usap_pool_enabled=true
