@@ -85,6 +85,7 @@ TARGET_KERNEL_CONFIG := \
     vendor/kona-perf_defconfig \
     vendor/debugfs.config \
     vendor/xiaomi/sm8250-common.config \
+    vendor/xiaomi/bloodreaper.config \
     vendor/xiaomi/pipa.config
 
 # Partitions
